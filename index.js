@@ -24,6 +24,37 @@ app.get("/api/hello", function (req, res) {
   res.json({greeting: 'hello API'});
 });
 
+// Timestamp microservice API endpoint
+app.get("/api/:date?", function (req, res) {
+  let dateParam = req.params.date;
+  let date;
+
+  // If no date parameter is provided, use current time
+  if (!dateParam) {
+    date = new Date();
+  } else {
+    // Check if the date parameter is a Unix timestamp (all digits)
+    if (/^\d+$/.test(dateParam)) {
+      // Convert to number and create date from Unix timestamp
+      date = new Date(parseInt(dateParam));
+    } else {
+      // Try to parse as date string
+      date = new Date(dateParam);
+    }
+  }
+
+  // Check if the date is valid
+  if (date.toString() === "Invalid Date") {
+    res.json({ error: "Invalid Date" });
+  } else {
+    // Return valid response with unix timestamp and UTC string
+    res.json({
+      unix: date.getTime(),
+      utc: date.toUTCString()
+    });
+  }
+});
+
 
 
 // Listen on port set in environment variable or default to 3000
